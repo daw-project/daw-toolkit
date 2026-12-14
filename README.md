@@ -171,4 +171,4 @@ Shell scripts require execution permissions before running (`chmod +x <script_fi
 - **Datasets:** Y. Li, L. He, R. Lucy He, S. S.-T. Yau, *A novel fast vector method for genetic sequence comparison*, Scientific Reports, 7, 12226, 2017.
 
 ## License
-The code of this repository is released under the [MIT License](LICENSE). The folder `libsais/` retains its original license (Apache-2.0, see `libsais/LICENSE.txt`).
+The code of this repository is released under the [Apache License 2.0](LICENSE). The folder `libsais/` retains its original license (Apache-2.0, see `libsais/LICENSE.txt`).
