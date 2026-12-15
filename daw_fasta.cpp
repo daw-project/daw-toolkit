@@ -62,9 +62,9 @@ struct Genome{
     }
 };
 
-// =====================================================================
+// ===============================
 //  1. Reading of the FASTA files
-// =====================================================================
+// ===============================
 
 static char complement(char symbol){
     switch(symbol){
@@ -155,9 +155,9 @@ static vector<Genome> loadGenomesFromDirectory(const string& directoryPath, bool
     return genomes;
 }
 
-// =====================================================================
+// ==============================
 //  2. Output files and --resume
-// =====================================================================
+// ==============================
 
 // "fasta_x\tfasta_y" of a row of the TSV files ("" if the row has no tab).
 static string pairKey(const string& row){
@@ -196,7 +196,7 @@ static FILE* openOutput(const filesystem::path& path, const char* header, bool r
         filesystem::rename(path, backupPath);
     }
     FILE* file = fopen(path.string().c_str(), "w");
-    if(file == NULL) fail("Cannot create the file " + path.string());
+    if(file == nullptr) fail("Cannot create the file " + path.string());
     fputs(header, file);
     if(hasOldFile){
         ifstream oldFile(backupPath);
@@ -215,9 +215,9 @@ static void checkWrite(FILE* file, const filesystem::path& path){
         fail("Write error on " + path.string() + " (disk full?). Stopped: after freeing space restart with --resume.");
 }
 
-// =====================================================================
+// =====================
 //  3. Run on a dataset
-// =====================================================================
+// =====================
 
 // Out of memory: a clear message instead of an abort. The pairs already written are complete: restart with --resume.
 static void stopBecauseOutOfMemory(){
@@ -225,14 +225,11 @@ static void stopBecauseOutOfMemory(){
     exit(1);
 }
 
-static void installOutOfMemoryHandler(){
-    set_new_handler(stopBecauseOutOfMemory);
-}
 
 // All the work of the program: reads the genomes of datasetDirectory, computes the DAW statistics of every pair and writes
 // pair_length_statistics.tsv and completed_pairs.tsv in outputDirectory (created if it does not exist).
-// Errors stop the program with a message (see fail), as in the rest of the library. Returns 0 on success.
-[[maybe_unused]] static int runFastaDataset(const string& datasetDirectory, const filesystem::path& outputDirectory,
+// Errors stop the program with a message (see fail), as in the rest of the library.
+[[maybe_unused]] static void runFastaDataset(const string& datasetDirectory, const filesystem::path& outputDirectory,
                            bool includeReverseComplement, bool resume){
     const filesystem::path completedPath = outputDirectory / "completed_pairs.tsv";
     const filesystem::path lengthsPath = outputDirectory / "pair_length_statistics.tsv";
@@ -275,14 +272,15 @@ static void installOutOfMemoryHandler(){
 
             // The rows per length first, then the row of the pair (which confirms it).
             Total distinctDaws = 0;
-            for(const auto& entry : lengthStatistics){
-                if(entry.second.distinctCount == 0)
+            for(const pair<const Unsigned, LengthCounters>& lengthEntry : lengthStatistics){
+                const Unsigned length = lengthEntry.first;
+                const LengthCounters& counters = lengthEntry.second;
+                if(counters.distinctCount == 0)
                     continue;
-                const Total length = entry.first;
-                const Total distinct = entry.second.distinctCount;
-                const Total occurrences = entry.second.occurrenceCount;
+                const Total distinct = counters.distinctCount;
+                const Total occurrences = counters.occurrenceCount;
                 fprintf(lengthsFile, "%s\t%s\t%llu\t%llu\t%llu\n", genomeX.fileName.c_str(), genomeY.fileName.c_str(),
-                        length, distinct, occurrences);
+                        Total(length), distinct, occurrences);
                 distinctDaws += distinct;
             }
             checkWrite(lengthsFile, lengthsPath);
@@ -296,12 +294,11 @@ static void installOutOfMemoryHandler(){
     if(fclose(lengthsFile) != 0 || fclose(completedFile) != 0)
         fail("Error while closing the TSV files (disk full?)");
     fprintf(stderr, "Done: %zu comparisons. Output in %s\n", totalComparisons, outputDirectory.string().c_str());
-    return 0;
 }
 
 #ifndef DAWFASTALIB
 int main(int argc, char** argv){
-    installOutOfMemoryHandler();
+    set_new_handler(stopBecauseOutOfMemory);
     bool includeReverseComplement = false;
     bool resume = false;
     vector<string> positionalArguments;
@@ -316,6 +313,7 @@ int main(int argc, char** argv){
     }
     if(positionalArguments.size() != 2)
         fail(string("Use: ") + argv[0] + " <dataset_directory> <output_directory> [--rc] [--resume]");
-    return runFastaDataset(positionalArguments[0], filesystem::path(positionalArguments[1]), includeReverseComplement, resume);
+    runFastaDataset(positionalArguments[0], filesystem::path(positionalArguments[1]), includeReverseComplement, resume);
+    return 0;
 }
 #endif  // DAWFASTALIB
