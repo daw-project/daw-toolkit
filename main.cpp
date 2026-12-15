@@ -109,14 +109,14 @@ static string askLine(const string& question, const string& defaultAnswer = stri
     }
 }
 
-// Yes/no question. Accepts y, yes, s, si (Italian "sì" without accent) and n, no; anything else repeats the question.
+// Yes/no question. Accepts y, yes and n, no; anything else repeats the question.
 static bool askYesNo(const string& question, bool defaultIsYes){
     const string defaultText = defaultIsYes ? "y" : "n";
     while(true){
         string answer = askLine(question + " (y/n)", defaultText);
         for(char& symbol : answer)
             symbol = char(tolower((unsigned char)symbol));
-        if(answer == "y" || answer == "yes" || answer == "s" || answer == "si")
+        if(answer == "y" || answer == "yes")
             return true;
         if(answer == "n" || answer == "no")
             return false;
