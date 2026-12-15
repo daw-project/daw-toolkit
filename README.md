@@ -168,7 +168,7 @@ Shell scripts require execution permissions before running (`chmod +x <script_fi
 - **[KLAA+01]** T. Kasai, G. Lee, H. Arimura, S. Arikawa, K. Park, [Linear-Time Longest-Common-Prefix Computation in Suffix Arrays and Its Applications](https://doi.org/10.1007/3-540-48194-X_17), CPM 2001, LNCS 2089, pp. 181–192, Springer, 2001.
 - **[KMP09]** J. Kärkkäinen, G. Manzini, S. J. Puglisi, [Permuted Longest-Common-Prefix Array](https://doi.org/10.1007/978-3-642-02441-2_17), CPM 2009, LNCS 5577, pp. 181–192, Springer, 2009.
 - **libsais:** I. Grebnov, [libsais](https://github.com/IlyaGrebnov/libsais), suffix array construction with SA-IS (Apache-2.0).
-- **Datasets:** Y. Li, L. He, R. Lucy He, S. S.-T. Yau, *A novel fast vector method for genetic sequence comparison*, Scientific Reports, 7, 12226, 2017.
+- **Datasets:** Y. Li, L. He, R. Lucy He, S. S.-T. Yau, [A novel fast vector method for genetic sequence comparison](https://doi.org/10.1038/s41598-017-12493-2), Scientific Reports, 7, 12226, 2017.
 
 ## License
 The code of this repository is released under the [Apache License 2.0](LICENSE). The folder `libsais/` retains its original license (Apache-2.0, see `libsais/LICENSE.txt`).
