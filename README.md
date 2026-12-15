@@ -50,7 +50,7 @@ delta_k(X,Y)       = sum over the lengths l >= k of  distinct_daw(X,Y,l) / l^2
 delta tilde_k(X,Y) = sum over the lengths l >= k of  occurrences(X,Y,l) / l^2
 ```
 
-where `distinct_daw` counts the distinct DAWs of length `l` (set `D(X,Y)`) and `occurrences` counts all their occurrences (multiset `D_M`). With `k = 1` these yield `delta` and `delta tilde`. Since the per-length counters do not depend on `k`, the DAWs are computed once and any threshold `k` can be evaluated afterwards.
+where `distinct_daw` counts the distinct DAWs of length `l` (set `D(X,Y)`) and `occurrences` counts all their occurrences (multiset `D_M`). With `k = 1` these give `delta` and `delta tilde`. Since the per-length counters do not depend on `k`, the DAWs are computed once and any threshold `k` can be evaluated afterwards.
 
 | File | Role |
 |---|---|
