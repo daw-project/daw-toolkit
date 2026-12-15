@@ -1,9 +1,9 @@
 // main.cpp -- Entry point for Discriminative Absent Words (DAWs): interactive menu or command line options.
 //
 // The program can be driven in two ways, with the same three operations:
-//   - NO ARGUMENTS: an interactive menu asks, one question at a time, the parameters of the chosen operation (a default is shown
+//   - with no arguments: an interactive menu asks, one question at a time, the parameters of the chosen operation (a default is shown
 //     in brackets and is used on an empty answer). The menu keeps running until 0 (Exit).
-//   - WITH ARGUMENTS: the first argument chooses the operation, the others are its parameters. Nothing is asked, so it can be used
+//   - with arguments: the first argument chooses the operation, the others are its parameters. Nothing is asked, so it can be used
 //     in scripts. The operation is run once and the program ends.
 // Both ways end in the same functions (writeDawOperation, distancesOperation, fastaDatasetOperation).
 //
@@ -13,10 +13,10 @@
 //                                                                                    -> daw_stats.cpp (computeDAWDistancesWithThreshold)
 //   3) run on a dataset of FASTA files, writing pair_length_statistics.tsv           -> daw_fasta.cpp (runFastaDataset)
 //
-// Usage:    ./daw                                                   (no arguments: everything is asked at the prompt)
-//           ./daw --files <X.txt> <Y.txt> [--out DIR]                   (operation 1; default output directory: .)
-//           ./daw --distances <X.txt> <Y.txt> [--k N]                   (operation 2; default k: 1, i.e. delta and delta tilde)
-//           ./daw --fasta <dataset_dir> [--out DIR] [--rc] [--resume] (operation 3; default output directory: daw_output)
+// Usage:    ./daw                                                      (no arguments: menu prompt)
+//           ./daw --files <X.txt> <Y.txt> [--out DIR]                  (operation 1; default output directory: "./")
+//           ./daw --distances <X.txt> <Y.txt> [--k N]                  (operation 2; default k: 1, i.e. delta and delta tilde)
+//           ./daw --fasta <dataset_dir> [--out DIR] [--rc] [--resume]  (operation 3; default output directory: "daw_output")
 //           ./daw --help
 //   --files      two files X and Y, one word per row.
 //   --distances  two files X and Y, one word per row; --k N keeps only the DAWs of length >= N (delta_k and delta tilde_k).
@@ -25,9 +25,6 @@
 //                Without --resume the library refuses to overwrite the files of a previous run.
 //   --out        output directory (only for --files and --fasta).
 //   --help, -h   prints the usage and ends.
-// The files and the dataset directory are positional (their order matters); --out, --k, --rc and --resume can be anywhere after
-// the operation. With arguments nothing is asked: a wrong, missing or misplaced argument (for example --rc with --files) prints
-// a message and ends the program with an error, so that a typo is never silently ignored.
 //
 // Compile:  gcc -O3 -c libsais/libsais.c -o libsais/libsais.o
 //           g++ -O3 -std=c++17 main.cpp libsais/libsais.o -o daw
@@ -53,9 +50,9 @@
 #include <vector>
 using namespace std;
 
-// =====================================================================
+// ======================
 //  1. Error checking
-// =====================================================================
+// ======================
 
 // Reads an integer >= 1 (the k of delta_k) from a text. Returns false, leaving value untouched, if the text is not a positive
 // integer that fits in Unsigned. Used by the prompt and by the command line.
@@ -135,9 +132,9 @@ static Unsigned askPositiveInteger(const string& question, Unsigned defaultValue
     }
 }
 
-// =====================================================================
+// =========================
 //  2. Operations execution
-// =====================================================================
+// =========================
 
 // Operation 1 (daw_set.cpp): the DAWs of two collections of words, one row per DAW (d, p, length).
 static void writeDawOperation(const string& pathX, const string& pathY, const string& outputDirectory){
@@ -186,9 +183,9 @@ static void fastaDatasetOperation(const string& datasetDirectory, const string& 
     cout << "            choose the distance with --distance delta|tilde|both (default: both)\n";
 }
 
-// =====================================================================
+// ======================
 //  3. Interactive menu
-// =====================================================================
+// ======================
 
 static void askWriteDawFiles(){
     const string pathX = askLine("File of the words X (one word per row)");
@@ -250,16 +247,16 @@ static int runInteractiveMenu(){
     }
 }
 
-// =====================================================================
+// ==========================================
 //  4. Command line, execution by parameters
-// =====================================================================
+// ==========================================
 
 static void printUsage(){
     cout << "Usage:\n"
          << "  daw                                                     interactive menu\n"
-         << "  daw --files X.txt Y.txt [--out DIR]                     write daw_set.txt and daw_m_set.txt (default DIR: .)\n"
+         << "  daw --files X.txt Y.txt [--out DIR]                     write daw_set.txt and daw_m_set.txt (default DIR: ./)\n"
          << "  daw --distances X.txt Y.txt [--k N]                     delta and delta tilde (delta_k and delta tilde_k with --k; default k: 1)\n"
-         << "  daw --fasta DATASET_DIR [--out DIR] [--rc] [--resume]   dataset of FASTA files (default DIR: daw_output)\n"
+         << "  daw --fasta dataset_dir [--out DIR] [--rc] [--resume]   dataset of FASTA files (default DIR: daw_output)\n"
          << "  daw --help\n";
 }
 
@@ -334,7 +331,7 @@ static int runCommandLine(const vector<string>& arguments){
 // =====================================================================
 
 int main(int argc, char** argv){
-    installOutOfMemoryHandler();
+    set_new_handler(stopBecauseOutOfMemory);
     if(argc > 1)
         return runCommandLine(vector<string>(argv + 1, argv + argc));
     return runInteractiveMenu();
