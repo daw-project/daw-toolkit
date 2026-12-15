@@ -6,14 +6,14 @@
 // This program is independent of the DAW program: it only reads its TSV files, and it is run afterwards, as many times as
 // needed, choosing each time the thresholds k and the distance.
 //
-// Usage:    ./daw_distance_matrix <statistics_directory> <k1> [k2 k3 ...] [--distance delta|tilde|both]
+// Usage:   ./daw_distance_matrix <statistics_directory> <k1> [k2 k3 ...] [--distance delta|tilde|both]
 //   statistics_directory  the folder with pair_length_statistics.tsv and completed_pairs.tsv.
 //   k1 k2 ...             thresholds, integers >= 1 (k = 1: all the DAWs, i.e. delta and delta tilde).
 //   --distance            which matrices to write: delta (distinct DAWs), tilde (all the occurrences) or both (default).
-// Compile:  g++ -O3 -std=c++17 daw_distance_matrix.cpp -o daw_distance_matrix
-// Output:   in the CURRENT directory, for every k: deltaK/delta_k<k>.phy and/or tildeK/tilde_k<k>.phy (PHYLIP format: number of
-//           genomes on line 1, then one row per genome: name and distances separated by tabs, 17 significant digits). Genomes in
-//           alphabetical order, diagonal 0.
+// Compile: g++ -O3 -std=c++17 daw_distance_matrix.cpp -o daw_distance_matrix
+// Output:  in the current directory, for every k: deltaK/delta_k<k>.phy and/or tildeK/tilde_k<k>.phy (PHYLIP format: number of
+//          genomes on line 1, then one row per genome: name and distances separated by tabs, 17 significant digits). Genomes in
+//          alphabetical order, diagonal 0.
 //
 // The genomes of the matrices are those of completed_pairs.tsv (which has a row for every pair, also for the pairs without
 // DAWs, which have no row in pair_length_statistics.tsv). The input is assumed correct and complete.
@@ -34,7 +34,7 @@ namespace fs = std::filesystem;
 
 using Matrix = vector<vector<double> >;
 
-// A row of pair_length_statistics.tsv: the counters of the DAWs of one length for one pair of genomes.
+//A row of pair_length_statistics.tsv: the counters of the DAWs of one length for one pair of genomes.
 struct StatisticsRow {
     string genomeX;
     string genomeY;
@@ -43,11 +43,11 @@ struct StatisticsRow {
     double occurrences;
 };
 
-// =====================================================================
+//=================================
 //  1. Reading of the TSV files
-// =====================================================================
+//=================================
 
-// Splits a row at the tabs. A '\r' at the end of the row (file written on Windows) is removed.
+//Splits a row at the tabs. A '\r' at the end of the row (file written on Windows) is removed.
 static vector<string> splitTabs(const string& line){
     vector<string> fields;
     string field;
@@ -59,7 +59,7 @@ static vector<string> splitTabs(const string& line){
     return fields;
 }
 
-// Position of the column called columnName in the header row.
+//Position of the column called columnName in the header row.
 static int findColumn(const vector<string>& header, const string& columnName){
     for(size_t columnIndex = 0; columnIndex < header.size(); columnIndex++)
         if(header[columnIndex] == columnName)
@@ -67,12 +67,12 @@ static int findColumn(const vector<string>& header, const string& columnName){
     throw runtime_error("Column '" + columnName + "' not found");
 }
 
-// "Cow.fasta" -> "Cow": the name of the genome in the matrices.
+//"Cow.fasta" -> "Cow": the name of the genome in the matrices.
 static string genomeName(const string& fastaFile){
     return fs::path(fastaFile).stem().string();
 }
 
-// All the rows of pair_length_statistics.tsv.
+//All the rows of pair_length_statistics.tsv.
 static vector<StatisticsRow> readStatistics(const string& path){
     ifstream file(path);
     if(!file)
@@ -107,7 +107,7 @@ static vector<StatisticsRow> readStatistics(const string& path){
     return rows;
 }
 
-// The names of all the genomes of completed_pairs.tsv, in alphabetical order.
+//The names of all the genomes of completed_pairs.tsv, in alphabetical order.
 static vector<string> readGenomeNames(const string& path){
     ifstream file(path);
     if(!file)
@@ -129,11 +129,11 @@ static vector<string> readGenomeNames(const string& path){
     return vector<string>(uniqueNames.begin(), uniqueNames.end());
 }
 
-// =====================================================================
+//=====================
 //  2. Output
-// =====================================================================
+//=====================
 
-// PHYLIP matrix: the number of genomes, then one row per genome (name, then the distances separated by tabs).
+//PHYLIP matrix: the number of genomes, then one row per genome (name, then the distances separated by tabs).
 static void savePhylipMatrix(const fs::path& path, const vector<string>& genomeNames, const Matrix& matrix){
     ofstream output(path);
     if(!output)
@@ -147,9 +147,9 @@ static void savePhylipMatrix(const fs::path& path, const vector<string>& genomeN
     }
 }
 
-// =====================================================================
+//====================
 //  3. Main
-// =====================================================================
+//===================
 
 int main(int argc, char** argv){
     const string usage = "<statistics_directory> <k1> [k2 k3 ...] [--distance delta|tilde|both]";
@@ -160,8 +160,8 @@ int main(int argc, char** argv){
     try{
         const fs::path statisticsDirectory = argv[1];
 
-        // The arguments after the directory: the thresholds k (integers >= 1: stoll alone would accept "5abc" and negative
-        // numbers) and, anywhere among them, --distance followed by delta, tilde or both.
+        //The arguments after the directory: the thresholds k (integers >= 1: stoll alone would accept "5abc" and negative
+        //numbers) and, anywhere among them, --distance followed by delta, tilde or both.
         vector<long long> thresholds;
         string distance = "both";
         for(int argumentIndex = 2; argumentIndex < argc; argumentIndex++){
@@ -176,9 +176,10 @@ int main(int argc, char** argv){
             }
             const bool onlyDigits = !argument.empty() && argument.size() <= 18 &&
                                     argument.find_first_not_of("0123456789") == string::npos;
-            if(!onlyDigits || stoll(argument) < 1)
+            const long long threshold = onlyDigits ? stoll(argument) : 0;
+            if(threshold < 1)
                 throw runtime_error("k must be an integer >= 1, not '" + argument + "'");
-            thresholds.push_back(stoll(argument));
+            thresholds.push_back(threshold);
         }
         if(thresholds.empty())
             throw runtime_error("no threshold k given. Use: " + usage);
@@ -191,16 +192,15 @@ int main(int argc, char** argv){
             indexOfGenome[genomeNames[genomeIndex]] = int(genomeIndex);
         const size_t numberOfGenomes = genomeNames.size();
 
-        // One pair of matrices for every k. Every row adds its term, in both symmetric cells, to the matrices whose k <= length.
+        //One pair of matrices for every k. Every row adds its term, in both symmetric cells, to the matrices whose k <= length.
         vector<Matrix> deltaMatrices(thresholds.size(), Matrix(numberOfGenomes, vector<double>(numberOfGenomes, 0.0)));
         vector<Matrix> deltaTildeMatrices(thresholds.size(), Matrix(numberOfGenomes, vector<double>(numberOfGenomes, 0.0)));
-        for(size_t rowIndex = 0; rowIndex < rows.size(); rowIndex++){
-            const StatisticsRow& row = rows[rowIndex];
+        for(const StatisticsRow& row : rows){
             const int indexX = indexOfGenome[row.genomeX];
             const int indexY = indexOfGenome[row.genomeY];
-            const double lengthAsDouble = double(row.length);
-            const double deltaTerm = row.distinctDaws / (lengthAsDouble * lengthAsDouble);
-            const double deltaTildeTerm = row.occurrences / (lengthAsDouble * lengthAsDouble);
+            const double lengthSquared = double(row.length) * double(row.length);
+            const double deltaTerm = row.distinctDaws / lengthSquared;
+            const double deltaTildeTerm = row.occurrences / lengthSquared;
             for(size_t thresholdIndex = 0; thresholdIndex < thresholds.size(); thresholdIndex++){
                 if(row.length < thresholds[thresholdIndex])
                     continue;
